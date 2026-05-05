@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Course List</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f4f6fa;
+    color: #1f2937;
+    margin: 0;
+    padding: 32px 16px;
+  }
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+  h1 {
+    font-size: 22px;
+    font-weight: 600;
+    margin: 0 0 20px;
+  }
+  .program-info {
+    background: #fff;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 24px;
+  }
+  .program-info .row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+  }
+  .program-info .label {
+    color: #6b7280;
+    font-weight: 500;
+  }
+  .program-info .current {
+    color: #1f2937;
+    font-weight: 600;
+    background: #eef2ff;
+    color: #3730a3;
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+  .program-info select {
+    font-size: 14px;
+    padding: 6px 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    background: #fff;
+    color: #1f2937;
+    cursor: pointer;
+  }
+  .program-info select:focus {
+    outline: 2px solid #6366f1;
+    outline-offset: 1px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  th, td {
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid #eef0f4;
+    font-size: 14px;
+  }
+  th {
+    background: #1f2937;
+    color: #fff;
+    font-weight: 600;
+    text-transform: capitalize;
+    letter-spacing: 0.3px;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #fafbfc; }
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .yes { background: #dcfce7; color: #166534; }
+  .no  { background: #fee2e2; color: #991b1b; }
+  button.transfer {
+    background: #4f46e5;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  button.transfer:hover { background: #4338ca; }
+  button.transfer:disabled {
+    background: #c7d2fe;
+    cursor: not-allowed;
+  }
+  .hint {
+    color: #6b7280;
+    font-size: 13px;
+  }
+  #equivalencyWrap {
+    margin-top: 28px;
+  }
+  #equivalencyWrap h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 6px;
+  }
+  #equivalencyWrap .target-name {
+    color: #4f46e5;
+  }
+  #equivalencyWrap .subtitle {
+    color: #6b7280;
+    font-size: 13px;
+    margin: 0 0 14px;
+  }
+  .na { color: #9ca3af; font-style: italic; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Course List</h1>
+  <div class="program-info">
+    <div class="row">
+      <span class="label">Current program:</span>
+      <span class="current" id="currentProgram">Computer Science</span>
+    </div>
+    <div class="row">
+      <label class="label" for="targetProgram">Transfer to:</label>
+      <select id="targetProgram">
+        <option value="" disabled selected>Select a program…</option>
+      </select>
+      <button class="transfer" id="transferBtn">Transfer</button>
+    </div>
+    <div class="row">
+      <span class="hint" id="transferHint">Select a target program, then click Transfer.</span>
+    </div>
+  </div>
+  <table id="courseTable">
+    <thead>
+      <tr><th>course</th><th>passed</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <div id="equivalencyWrap" style="display:none;">
+    <h2>Equivalencies in <span class="target-name" id="targetName"></span></h2>
+    <p class="subtitle">Only passed courses are shown. Mappings without an equivalent display "N/A".</p>
+    <table id="equivalencyTable">
+      <thead>
+        <tr><th>Your course (Computer Science)</th><th>Equivalent course</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  const currentProgram = "Computer Science";
+  const allPrograms = [
+    "Computer Engineering",
+    "Civil Engineering",
+    "Electrical and Electronics Engineering",
+    "Computer Science"
+  ];
+
+  const select = document.getElementById("targetProgram");
+  allPrograms
+    .filter(p => p !== currentProgram)
+    .forEach(p => {
+      const opt = document.createElement("option");
+      opt.value = p;
+      opt.textContent = p;
+      select.appendChild(opt);
+    });
+
+  const courses = [
+    // Fall 2023-2024
+    { name: "Calculus I", passed: true },
+    { name: "Cyberlaw and Ethics", passed: true },
+    { name: "English Language Course C1-1", passed: true },
+    { name: "Introduction to Modern Thought I", passed: true },
+    { name: "Introduction to Programming", passed: true },
+
+    // Spring 2023-2024
+    { name: "Calculus II", passed: true },
+    { name: "Computer Organization", passed: true },
+    { name: "English Language Course C1-2", passed: true },
+    { name: "Mathematical Foundation of Computing", passed: true },
+    { name: "Object Oriented Programming", passed: true },
+
+    // Fall 2024-2025
+    { name: "Basics of Physics I (including Lab)", passed: true },
+    { name: "Calculus III", passed: true },
+    { name: "Drones", passed: true },
+    { name: "Introduction to Linear Algebra", passed: true },
+    { name: "Programming Languages", passed: true },
+
+    // Spring 2024-2025
+    { name: "Algorithms and Data Structures", passed: true },
+    { name: "Basics of Physics II", passed: true },
+    { name: "Computational and Statistical Methods", passed: true },
+    { name: "Computer and Data Networks", passed: true },
+    { name: "Principles of Numerical Methods", passed: true },
+
+    // Fall 2025-2026
+    { name: "AWS Cloud Practitioner", passed: true },
+    { name: "Academic Techniques", passed: true },
+    { name: "Elements of Computational Complexity", passed: true },
+    { name: "Introduction to Cyber Security", passed: true },
+    { name: "Introduction to Operating Systems", passed: true },
+
+    // Spring 2025-2026 (currently in progress -> "No")
+    { name: "Databases and Information Systems", passed: false },
+    { name: "Design Patterns", passed: false },
+    { name: "Distributed and Parallel Computing", passed: false },
+    { name: "Introduction to Artificial Intelligence", passed: false },
+    { name: "Introduction to machine learning", passed: false },
+
+    // 5 additional program courses (always "Yes")
+    { name: "Software Engineering", passed: true },
+    { name: "Web Technologies", passed: true },
+    { name: "Mobile Application Development", passed: true },
+    { name: "Computer Graphics", passed: true },
+    { name: "Capstone Project", passed: true }
+  ];
+
+  const tbody = document.querySelector("#courseTable tbody");
+  courses.forEach(c => {
+    const tr = document.createElement("tr");
+
+    const tdName = document.createElement("td");
+    tdName.textContent = c.name;
+
+    const tdPassed = document.createElement("td");
+    const span = document.createElement("span");
+    span.className = "pill " + (c.passed ? "yes" : "no");
+    span.textContent = c.passed ? "Yes" : "No";
+    tdPassed.appendChild(span);
+
+    tr.appendChild(tdName);
+    tr.appendChild(tdPassed);
+    tbody.appendChild(tr);
+  });
+
+  const equivalencies = {
+    "Computer Engineering": {
+      "Calculus I": "Calculus I",
+      "Calculus II": "Calculus II",
+      "Calculus III": "Calculus III",
+      "Introduction to Linear Algebra": "Linear Algebra",
+      "Basics of Physics I (including Lab)": "Physics I (with Lab)",
+      "Basics of Physics II": "Physics II",
+      "Mathematical Foundation of Computing": "Discrete Mathematics",
+      "Computational and Statistical Methods": "Probability and Statistics for Engineers",
+      "Principles of Numerical Methods": "Numerical Methods",
+      "Introduction to Programming": "Programming for Engineers",
+      "Object Oriented Programming": "Object-Oriented Software Design",
+      "Programming Languages": "Programming Paradigms",
+      "Algorithms and Data Structures": "Data Structures and Algorithms",
+      "Computer Organization": "Computer Architecture",
+      "Computer and Data Networks": "Computer Networks",
+      "Introduction to Operating Systems": "Operating Systems",
+      "Introduction to Cyber Security": "Cybersecurity Fundamentals",
+      "AWS Cloud Practitioner": "Cloud Computing Fundamentals",
+      "Elements of Computational Complexity": "Theory of Computation",
+      "Cyberlaw and Ethics": "Engineering Ethics and Law",
+      "English Language Course C1-1": "Technical English I",
+      "English Language Course C1-2": "Technical English II",
+      "Software Engineering": "Software Engineering",
+      "Capstone Project": "Senior Capstone Project",
+      "Mobile Application Development": "Embedded Software Development"
+    },
+    "Civil Engineering": {
+      "Calculus I": "Calculus I",
+      "Calculus II": "Calculus II",
+      "Calculus III": "Calculus III",
+      "Introduction to Linear Algebra": "Linear Algebra",
+      "Basics of Physics I (including Lab)": "Physics I (with Lab)",
+      "Basics of Physics II": "Physics II",
+      "Computational and Statistical Methods": "Probability and Statistics for Engineers",
+      "Principles of Numerical Methods": "Numerical Methods for Engineers",
+      "Introduction to Programming": "Computer Programming for Engineers",
+      "Cyberlaw and Ethics": "Engineering Ethics and Law",
+      "English Language Course C1-1": "Technical English I",
+      "English Language Course C1-2": "Technical English II",
+      "Computer Graphics": "Engineering Drawing and CAD",
+      "Capstone Project": "Senior Design Project"
+    },
+    "Electrical and Electronics Engineering": {
+      "Calculus I": "Calculus I",
+      "Calculus II": "Calculus II",
+      "Calculus III": "Calculus III",
+      "Introduction to Linear Algebra": "Linear Algebra",
+      "Basics of Physics I (including Lab)": "Physics I (with Lab)",
+      "Basics of Physics II": "Physics II (Electricity & Magnetism)",
+      "Mathematical Foundation of Computing": "Discrete Mathematics for EE",
+      "Computational and Statistical Methods": "Probability and Random Processes",
+      "Principles of Numerical Methods": "Numerical Methods",
+      "Introduction to Programming": "Programming for Engineers",
+      "Object Oriented Programming": "Advanced Programming for EE",
+      "Computer Organization": "Digital Logic Design",
+      "Computer and Data Networks": "Communication Systems",
+      "Introduction to Operating Systems": "Microprocessors and Embedded OS",
+      "Cyberlaw and Ethics": "Engineering Ethics and Law",
+      "English Language Course C1-1": "Technical English I",
+      "English Language Course C1-2": "Technical English II",
+      "Drones": "Introduction to Unmanned Systems",
+      "Capstone Project": "Senior Capstone Project"
+    }
+  };
+
+  const transferBtn = document.getElementById("transferBtn");
+  const transferHint = document.getElementById("transferHint");
+  const equivalencyWrap = document.getElementById("equivalencyWrap");
+  const equivalencyTbody = document.querySelector("#equivalencyTable tbody");
+  const targetNameSpan = document.getElementById("targetName");
+
+  transferBtn.addEventListener("click", () => {
+    const target = select.value;
+    if (!target) {
+      transferHint.textContent = "Please select a target program first.";
+      transferHint.style.color = "#991b1b";
+      return;
+    }
+    transferHint.textContent = "Showing equivalencies for passed courses only.";
+    transferHint.style.color = "#6b7280";
+
+    targetNameSpan.textContent = target;
+    equivalencyTbody.innerHTML = "";
+
+    const map = equivalencies[target] || {};
+    courses
+      .filter(c => c.passed)
+      .forEach(c => {
+        const tr = document.createElement("tr");
+        const tdSrc = document.createElement("td");
+        tdSrc.textContent = c.name;
+        const tdEq = document.createElement("td");
+        const eq = map[c.name];
+        if (eq) {
+          tdEq.textContent = eq;
+        } else {
+          tdEq.textContent = "N/A";
+          tdEq.className = "na";
+        }
+        tr.appendChild(tdSrc);
+        tr.appendChild(tdEq);
+        equivalencyTbody.appendChild(tr);
+      });
+
+    equivalencyWrap.style.display = "block";
+  });
+</script>
+</body>
+</html>
